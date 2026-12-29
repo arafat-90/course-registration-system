@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUET · Course Registration System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">CR</span>
+      <div class="brand-text">
+        <strong>Course Reg.</strong>
+        <small>BIIS · BUET</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-dot"></span> Dashboard
+      </button>
+      <button class="nav-item" data-view="profile">
+        <span class="nav-dot"></span> Personal Info
+      </button>
+      <button class="nav-item" data-view="students">
+        <span class="nav-dot"></span> Students
+      </button>
+      <button class="nav-item" data-view="faculty">
+        <span class="nav-dot"></span> Faculty
+      </button>
+      <button class="nav-item" data-view="departments">
+        <span class="nav-dot"></span> Departments
+      </button>
+      <button class="nav-item" data-view="courses">
+        <span class="nav-dot"></span> Courses
+      </button>
+      <button class="nav-item" data-view="classes">
+        <span class="nav-dot"></span> Classes
+      </button>
+      <button class="nav-item" data-view="registrations">
+        <span class="nav-dot"></span> Registrations
+      </button>
+      <button class="nav-item" data-view="reports">
+        <span class="nav-dot"></span> Reports
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div id="userBadge" class="muted small" style="margin-bottom:10px;"></div>
+      <button id="changePwBtn" class="nav-item" style="width:100%;text-align:left;">
+        <span class="nav-dot"></span> Change password
+      </button>
+      <button id="logoutBtn" class="nav-item" style="width:100%;text-align:left;">
+        <span class="nav-dot"></span> Log out
+      </button>
+      <span id="dbStatus" class="db-status">
+        <span class="dot"></span> checking DB…
+      </span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">Dashboard</h1>
+        <p id="viewSubtitle" class="muted">Overview</p>
+      </div>
+      <button id="addBtn" class="btn-primary" style="display:none">+ Add New</button>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view active">
+      <div class="welcome-banner">
+        <h2 id="welcomeName">Welcome</h2>
+        <div id="welcomeMeta" class="welcome-meta"></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Students</span>
+          <span class="stat-value" id="statStudents">–</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Faculty</span>
+          <span class="stat-value" id="statFaculty">–</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Courses</span>
+          <span class="stat-value" id="statCourses">–</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Registrations</span>
+          <span class="stat-value" id="statRegistrations">–</span>
+        </div>
+      </div>
+      <p class="muted small">Data is pulled live from the Oracle-backed Express API. Use the sidebar to manage each table.</p>
+    </section>
+
+    <!-- Personal info (students & faculty) -->
+    <section id="view-profile" class="view">
+      <div id="profileContent"></div>
+    </section>
+
+    <!-- Students -->
+    <section id="view-students" class="view">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Session</th><th>Level-Term</th><th>Department</th><th></th></tr>
+          </thead>
+          <tbody id="studentsBody"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Faculty -->
+    <section id="view-faculty" class="view">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Designation</th><th></th></tr>
+          </thead>
+          <tbody id="facultyBody"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Departments -->
+    <section id="view-departments" class="view">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Department</th><th></th></tr>
+          </thead>
+          <tbody id="departmentsBody"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Courses -->
+    <section id="view-courses" class="view">
+      <div class="toolbar">
+        <label>Department
+          <select id="courseDeptFilter"><option value="">All departments</option></select>
+        </label>
+        <label>Level-Term
+          <select id="courseLtFilter"><option value="">All</option></select>
+        </label>
+        <label>Sort by
+          <select id="courseSort">
+            <option value="dept">Department</option>
+            <option value="lt">Level-Term</option>
+            <option value="code">Course code</option>
+            <option value="credit">Credit</option>
+          </select>
+        </label>
+        <input id="courseSearch" type="search" placeholder="Search code or title…">
+        <span id="courseCount" class="muted small"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Code</th><th>Title</th><th>Credit</th><th>Level-Term</th><th>Department</th><th></th></tr>
+          </thead>
+          <tbody id="coursesBody"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Course Classes (offerings) -->
+    <section id="view-classes" class="view">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Course</th><th>Title</th><th>Level-Term</th><th>Department</th><th>Faculty</th><th>Year</th><th>Period</th><th></th></tr>
+          </thead>
+          <tbody id="classesBody"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Registrations -->
+    <section id="view-registrations" class="view">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Student</th><th>Course</th><th>Year</th><th>Period</th><th>Status</th><th>Grade</th><th></th></tr>
+          </thead>
+          <tbody id="registrationsBody"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-reports" class="view">
+      <div class="subtabs" id="reportTabs">
+        <button class="subtab active" data-report="enrollment">Course Enrollment</button>
+        <button class="subtab" data-report="load">Faculty Teaching Load</button>
+        <button class="subtab" data-report="depts">Students per Department</button>
+        <button class="subtab" data-report="audit" id="auditTabBtn" style="display:none;">Grade Audit Log</button>
+      </div>
+      <div class="report-pane active" data-pane="enrollment">
+        <div class="toolbar" id="rep-enrollment-bar"></div>
+        <div class="table-wrap"><table id="rep-enrollment-table"></table></div>
+      </div>
+      <div class="report-pane" data-pane="load">
+        <div class="toolbar" id="rep-load-bar"></div>
+        <div class="table-wrap"><table id="rep-load-table"></table></div>
+      </div>
+      <div class="report-pane" data-pane="depts">
+        <div class="toolbar" id="rep-depts-bar"></div>
+        <div class="table-wrap"><table id="rep-depts-table"></table></div>
+      </div>
+      <div class="report-pane" data-pane="audit">
+        <div class="toolbar" id="rep-audit-bar"></div>
+        <div class="table-wrap"><table id="rep-audit-table"></table></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Slide-in form drawer -->
+<div id="overlay" class="overlay"></div>
+<aside id="drawer" class="drawer">
+  <div class="drawer-head">
+    <h2 id="drawerTitle">Add record</h2>
+    <button id="drawerClose" class="icon-btn">×</button>
+  </div>
+  <form id="drawerForm" class="drawer-form"></form>
+</aside>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
